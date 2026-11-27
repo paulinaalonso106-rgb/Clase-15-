@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QS 2027 – Universidad de Chile vs. Universidad de Bolonia</title>
+<style>
+  :root{--bg:#ececec;--fg:#111;--dim:#c4c4c4;--dimbg:#f0f0f0;--cellbg:#fff;--bd:#222}
+  @media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--fg:#eee;--dim:#555;--dimbg:#232325;--cellbg:#2a2a2d;--bd:#ddd}}
+  body{margin:0;padding:20px;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif}
+  h1{font-size:18px;margin:0 0 4px} p{margin:0 0 14px}
+  .wrap{overflow-x:auto;padding-bottom:8px}
+  #grid{display:grid;grid-template-columns:repeat(29,34px);gap:3px;width:max-content}
+  .c{height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;
+     border:1px solid var(--dim);border-radius:2px;color:var(--dim);background:var(--dimbg);user-select:none}
+  .c.on{border-color:var(--bd);color:var(--fg);background:var(--cellbg);cursor:help}
+  .c.Europe{background:#fbe4f0;color:#111}.c.Asia{background:#fde5c8;color:#111}
+  .c.Americas{background:var(--cellbg)}.c.Oceania{background:#d9f0e0;color:#111}.c.Africa{background:#fff3b0;color:#111}
+  .c.bologna{background:#ff5a52;border-color:#a00;color:#fff;font-weight:700}
+  .c.chile{background:#2b2bff;border-color:#00a;color:#fff;font-weight:700}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:12px}
+  .legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--bd);margin-right:5px;vertical-align:-2px}
+  #res{margin-top:14px;font-weight:600}
+</style>
+</head>
+<body>
+<h1>QS World University Rankings 2027</h1>
+<p>Posición de la Universidad de Chile frente a la Universidad de Bolonia (pasa el cursor sobre una casilla para ver la universidad).</p>
+<div class="wrap"><div id="grid"></div></div>
+<div id="res"></div>
+<div class="legend">
+  <span><i style="background:#ff5a52"></i>Bolonia (#123)</span>
+  <span><i style="background:#2b2bff"></i>U. de Chile (#186)</span>
+  <span><i style="background:#fbe4f0"></i>Europa</span>
+  <span><i style="background:#fde5c8"></i>Asia</span>
+  <span><i style="background:var(--cellbg)"></i>Américas</span>
+  <span><i style="background:#d9f0e0"></i>Oceanía</span>
+  <span><i style="background:#fff3b0"></i>África</span>
+</div>
+<script>
+// [ranking, universidad, país, región]
+const DATA = [
+[123,"Alma Mater Studiorum - Università di Bologna","Italy","Europe"],
+[124,"University of Helsinki","Finland","Europe"],
+[125,"University of Bath","United Kingdom","Europe"],
+[126,"Aalto University","Finland","Europe"],
+[127,"Macquarie University","Australia","Oceania"],
+[128,"Aarhus University","Denmark","Europe"],
+[129,"Universiti Sains Malaysia (USM)","Malaysia","Asia"],
+[130,"Universiti Kebangsaan Malaysia (UKM)","Malaysia","Asia"],
+[131,"University of Oslo","Norway","Europe"],
+[132,"University of Wisconsin-Madison","United States","Americas"],
+[133,"Universidade de São Paulo","Brazil","Americas"],
+[134,"Indian Institute of Technology Bombay (IITB)","India","Asia"],
+[135,"University of Science and Technology of China","China (Mainland)","Asia"],
+[136,"University of Exeter","United Kingdom","Europe"],
+[137,"University of California, Davis","United States","Americas"],
+[138,"Universiti Putra Malaysia (UPM)","Malaysia","Asia"],
+[139,"University of Liverpool","United Kingdom","Europe"],
+[140,"Humboldt-Universität zu Berlin","Germany","Europe"],
+[141,"University of Vienna","Austria","Europe"],
+[142,"Georgia Institute of Technology","United States","Americas"],
+[143,"National Tsing Hua University - NTHU","Taiwan","Asia"],
+[144,"Western University","Canada","Americas"],
+[145,"Universidad Nacional Autónoma de México (UNAM)","Mexico","Americas"],
+[146,"Tongji University","China (Mainland)","Asia"],
+[147,"Khalifa University","United Arab Emirates","Asia"],
+[148,"Erasmus University Rotterdam","Netherlands","Europe"],
+[149,"Newcastle University","United Kingdom","Europe"],
+[150,"Ghent University","Belgium","Europe"],
+[151,"University of Basel","Switzerland","Europe"],
+[152,"Eindhoven University of Technology","Netherlands","Europe"],
+[153,"University of Southern California","United States","Americas"],
+[154,"Wageningen University & Research","Netherlands","Europe"],
+[155,"Hanyang University","Republic of Korea","Asia"],
+[156,"Nagoya University","Japan","Asia"],
+[157,"University of Groningen","Netherlands","Europe"],
+[158,"Technische Universität Berlin (TU Berlin)","Germany","Europe"],
+[159,"Universiti Teknologi Malaysia","Malaysia","Asia"],
+[160,"University of North Carolina at Chapel Hill","United States","Americas"],
+[161,"University of York","United Kingdom","Europe"],
+[162,"Université de Montréal","Canada","Americas"],
+[163,"Washington University in St. Louis","United States","Americas"],
+[164,"Lancaster University","United Kingdom","Europe"],
+[165,"Universitat de Barcelona","Spain","Europe"],
+[166,"Wuhan University","China (Mainland)","Asia"],
+[167,"Stockholm University","Sweden","Europe"],
+[168,"University of Geneva","Switzerland","Europe"],
+[169,"Texas A&M University","United States","Americas"],
+[170,"Indian Institute of Technology Madras (IITM)","India","Asia"],
+[171,"Kyushu University","Japan","Asia"],
+[172,"Arizona State University","United States","Americas"],
+[173,"University of California, Santa Barbara (UCSB)","United States","Americas"],
+[174,"Chalmers University of Technology","Sweden","Europe"],
+[175,"McMaster University","Canada","Americas"],
+[176,"Queen's University Belfast","United Kingdom","Europe"],
+[177,"Al-Farabi Kazakh National University","Kazakhstan","Asia"],
+[178,"National Yang Ming Chiao Tung University (NYCU)","Taiwan","Asia"],
+[179,"Cardiff University","United Kingdom","Europe"],
+[180,"Hokkaido University","Japan","Asia"],
+[181,"Queen's University at Kingston","Canada","Americas"],
+[182,"Michigan State University","United States","Americas"],
+[183,"Emory University","United States","Americas"],
+[184,"University of Cape Town","South Africa","Africa"],
+[185,"Technische Universität Dresden","Germany","Europe"],
+[186,"Universidad de Chile","Chile","Americas"]
+];
+
+const BOLOGNA = 123, CHILE = 186, TOTAL = 493, COLS = 29;
+const byRank = Object.fromEntries(DATA.map(d => [d[0], d]));
+const grid = document.getElementById('grid');
+
+for (let n = 1; n <= TOTAL; n++) {
+  const el = document.createElement('div');
+  el.className = 'c';
+  el.textContent = n;
+  const d = byRank[n];
+  if (d) {
+    el.classList.add('on', d[3]);
+    if (n === BOLOGNA) el.classList.add('bologna');
+    if (n === CHILE) el.classList.add('chile');
+    el.title = `#${n} · ${d[1]} (${d[2]})`;
+  }
+  grid.appendChild(el);
+}
+
+const diff = CHILE - BOLOGNA;
+document.getElementById('res').textContent =
+  `Universidad de Bolonia: #${BOLOGNA} · Universidad de Chile: #${CHILE} → ${diff} lugares de diferencia (Chile está ${diff} puestos por debajo).`;
+</script>
+</body>
+</html>
